@@ -1,0 +1,315 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Aasia Khawar"><meta name="copyright" content="© 2026 Aasia Khawar. All rights reserved."><title>Proton NMR – Interactive Teacher Board</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f1f5f9;color:#1e293b;line-height:1.55}
+header{background:linear-gradient(130deg,#0f766e,#2563eb,#7c3aed);color:#fff;text-align:center;padding:26px 14px}header h1{margin:4px 0;font-size:2em}
+nav{position:sticky;top:0;z-index:9;background:#fff;box-shadow:0 2px 8px #0003;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px}
+nav a{color:#fff;text-decoration:none;padding:6px 12px;border-radius:18px;font-size:.84em;font-weight:600}
+main{max-width:1000px;margin:auto;padding:14px}section{background:#fff;border-radius:16px;padding:20px 22px;margin:18px 0;box-shadow:0 4px 14px #0001;border-top:6px solid #2563eb}
+h2{margin-top:0}.box{border-radius:12px;padding:10px 14px;margin:10px 0}.def{background:#eff6ff;border-left:6px solid #2563eb}.ok{background:#dcfce7;border-left:6px solid #16a34a}.key{background:#fef3c7;border-left:6px solid #f59e0b}.warn{background:#fee2e2;border-left:6px solid #dc2626}
+canvas{background:#0f172a;border-radius:12px;max-width:100%;width:100%;display:block}
+button{background:#2563eb;color:#fff;border:0;padding:8px 16px;border-radius:20px;font-weight:600;cursor:pointer;margin:3px;transition:transform .15s}button:hover{filter:brightness(1.15);transform:translateY(-1px)}
+button.alt{background:#fff;color:#1e293b;border:2px solid #93c5fd}button.alt.on{background:#2563eb;color:#fff}button:disabled{opacity:.5;cursor:default}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}.ctrl label{font-weight:600;font-size:.9em}input[type=range]{vertical-align:middle;width:150px}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#dbeafe}
+.chip{display:inline-block;padding:2px 10px;border-radius:12px;color:#fff;font-weight:700;font-size:.85em;margin:2px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.row>*{flex:1 1 300px}
+.species{font-size:1.5em;font-family:Georgia,serif;text-align:center;padding:14px;border-radius:12px;background:#f8fafc;border:2px solid #cbd5e1;margin:8px 0;min-height:70px}
+.big{font-size:1.3em;font-weight:800}.res{padding:10px 14px;border-radius:12px;margin-top:8px;animation:pop .5s}@keyframes pop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.steps{display:flex;flex-wrap:wrap;gap:10px}.steps .st{flex:1 1 170px;background:#fff;border-radius:14px;padding:12px;box-shadow:0 3px 10px #0002;border-top:6px solid #2563eb;opacity:0;transform:translateY(18px);animation:in .7s forwards}
+.steps .st:nth-child(2){animation-delay:.15s;border-color:#16a34a}.steps .st:nth-child(3){animation-delay:.3s;border-color:#f59e0b}.steps .st:nth-child(4){animation-delay:.45s;border-color:#dc2626}.steps .st:nth-child(5){animation-delay:.6s;border-color:#7c3aed}@keyframes in{to{opacity:1;transform:none}}
+.steps .n{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:#2563eb;color:#fff;font-weight:700;margin-right:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.flip{perspective:900px;height:170px;cursor:pointer}.fi{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}.flip.f .fi{transform:rotateY(180deg)}
+.fa,.fb{position:absolute;inset:0;border-radius:14px;padding:14px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center}.fa{background:#dbeafe;border:3px solid #2563eb;font-size:1.15em;font-weight:700;text-align:center}.fb{background:#dcfce7;border:3px solid #16a34a;transform:rotateY(180deg);font-size:.93em}
+.q{border:2px solid #bfdbfe;border-radius:12px;padding:12px 16px;margin:12px 0;background:#f8fbff}.q button.alt.good{background:#16a34a;color:#fff;border-color:#16a34a}.q button.alt.bad{background:#dc2626;color:#fff;border-color:#dc2626;animation:shake .4s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pbar{height:16px;border-radius:9px;background:#e2e8f0;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f97316,#22c55e);transition:width .5s}
+.conf{position:fixed;top:-20px;font-size:22px;z-index:99;pointer-events:none;animation:fall 2.4s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+.fade{opacity:0;transform:translateY(18px);transition:all .8s}.fade.in{opacity:1;transform:none}
+@media print{nav,button{display:none}}@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+.mk{list-style:none;padding:0;margin:10px 0}.mk li{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;margin:6px 0;border-radius:10px;background:#fff;border:2px solid #e2e8f0;transition:all .4s}
+.mk li input{margin-top:5px;width:18px;height:18px}.mk li .ic{width:26px;text-align:center;font-weight:900}.mk li.pend{opacity:.35}.mk li.pend .ex{display:none}.mk li.shown{background:#eff6ff;border-color:#2563eb;animation:slide .5s}
+.mk li.hit{background:#dcfce7;border-color:#16a34a}.mk li.miss{background:#fee2e2;border-color:#dc2626}.mk li.hit .ic,.mk li.miss .ic{animation:bounce .6s}.mk .tk{font-size:.8em;opacity:.65}
+@keyframes slide{from{transform:translateX(-14px);opacity:.3}to{transform:none;opacity:1}}@keyframes bounce{0%{transform:scale(.2)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+.score{font-size:1.1em;font-weight:700;margin:8px 0}.pen{display:inline-block;animation:pw .6s infinite alternate}@keyframes pw{to{transform:rotate(-20deg) translateX(6px)}}
+.work{border:3px dashed #f59e0b;border-radius:12px;padding:10px;text-align:center;background:#fffbeb;color:#92400e;cursor:pointer;margin:8px 0;outline:none}.work.over{background:#fef3c7}.work img{max-width:100%;display:block;margin:6px auto;border:1px solid #cbd5e1;border-radius:8px}.work button{background:#dc2626}
+textarea.ans{width:100%;font:15px Segoe UI,Arial;border:1px solid #fcd34d;border-radius:8px;padding:6px;background:repeating-linear-gradient(#fff,#fff 27px,#bfdbfe 28px);line-height:28px}
+.qbox{border:2px solid #fda4af;border-radius:14px;padding:12px 16px;margin:14px 0;background:#fff7f8}.qtxt{background:#fff1f2;border-left:6px solid #be123c;border-radius:8px;padding:10px 14px;margin:8px 0}
+.ck{display:flex;gap:10px;align-items:center;padding:8px 12px;margin:5px 0;border-radius:10px;background:#f8fafc;border:2px solid #e2e8f0;cursor:pointer;transition:all .3s}.ck.on{background:#dcfce7;border-color:#16a34a}.ck input{width:20px;height:20px}
+svg.aa{background:#fff;border:2px solid #e2e8f0;border-radius:12px;width:100%;max-width:240px}
+
+.lbar{position:sticky;top:0;z-index:10;background:#0f172a;color:#fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px;box-shadow:0 2px 8px #0005}
+.lbar button{background:#334155;margin:0;padding:6px 12px;font-size:.85em}.lbar button.on{background:#7c3aed}.lbar .tm{font-weight:800;font-size:1.1em;min-width:70px;text-align:center}
+.tnote{background:#ecfeff;border-left:6px solid #0891b2;border-radius:10px;padding:10px 14px;margin:10px 0}body.nonotes .tnote{display:none}
+body.present main{max-width:1200px;font-size:1.15em}body.present .box,body.present td,body.present th{font-size:1.05em}
+.obj li{margin:4px 0}.tag2{display:inline-block;background:#0891b2;color:#fff;border-radius:10px;padding:1px 10px;font-size:.8em;margin-right:6px}
+canvas{background:#0f172a}</style></head><body><header><div style="opacity:.9">For A Level Chemistry Students · Designed by Teacher Aasia Khawar</div><h1>🧲 Proton (¹H) NMR Spectroscopy: Interactive Teacher Board</h1><div>Spin flips · chemical shift · TMS · integration · n + 1 splitting · four-step interpretation</div></header>
+<div class="lbar"><span>📚 Lesson:</span><button onclick="go('N0')">Start</button><button onclick="go('N1')">1 How NMR works</button><button onclick="go('N2')">2 Shift and TMS</button><button onclick="go('N3')">3 Spectrum builder</button><button onclick="go('N4')">4 n + 1 rule</button><button onclick="go('N5')">5 Four steps</button><button onclick="go('N6')">6 Drug detective</button><button onclick="go('N6b')">7 D₂O</button><button onclick="go('N6c')">8 ¹³C NMR</button><button onclick="go('N7')">9 Practice</button>
+<span class="tm" id="tm">00:00</span><button id="tg">⏱ Start timer</button><button id="tr">↺</button><button id="pm">🖥 Present mode</button><button id="nt" class="on">🗒 Teacher notes</button></div>
+<main>
+<section id="N0" class="fade in" style="border-color:#0f766e"><h2 style="color:#0f766e">🎯 What NMR tells us</h2>
+<div class="box def"><b>Proton NMR</b> uses the tiny magnetic field of the spinning ¹H nucleus. A high-resolution spectrum tells you: <b>how many types of H</b> (number of peaks), <b>what type</b> (chemical shift δ), <b>how many of each</b> (area under a peak), and <b>which Hs are neighbours</b> (splitting, n + 1 rule).</div>
+<div class="row"><div class="box key"><b>Four clues in every spectrum</b><br>① number of peaks → number of different H environments<br>② δ (ppm) → type of environment<br>③ relative area (1H, 2H, 3H) → how many H in each<br>④ splitting → H on adjacent carbons</div><div class="box ok"><b>Only some nuclei absorb:</b> nuclei with an <b>odd mass number</b>, such as ¹H and ¹³C, absorb in the radiowave range used. This is why proton NMR is about hydrogen atoms.</div></div>
+<div class="tnote"><b>Starter (5 min).</b> Ask: "Ethanol and methoxymethane both have the formula C₂H₆O. How could a spectrum tell them apart without a chemical test?" Draw both on the board and count H environments (ethanol 3, methoxymethane 1).</div></section>
+
+<section id="N1" class="fade in" style="border-color:#2563eb"><h2 style="color:#2563eb">1 · How NMR works: nuclei flip between two energy levels</h2>
+<div class="box def">A ¹H nucleus is a spinning proton, so it behaves like a tiny magnet. In a strong magnetic field B₀ it lines up <b>with</b> the field (lower energy) or <b>against</b> it (higher energy). The small energy gap ΔE matches <b>radiowave</b> energy. When radiowaves of exactly the right frequency arrive, nuclei <b>flip</b> from the lower to the higher level and absorb energy: this absorption is the NMR signal.</div>
+<div class="ctrl"><label>Magnetic field B₀ <input type="range" id="sB" min="10" max="100" value="50"></label><label>Radiowave frequency <input type="range" id="sF" min="10" max="100" value="60"></label><button id="sSend">📡 Send radiowaves</button><span id="sNeed"></span></div>
+<canvas id="spin" width="900" height="420"></canvas><div id="spinT" class="box key"></div>
+<div class="tnote"><b>Ask:</b> "What happens if the radiowave frequency does not match the gap?" Set the frequency wrongly, send, and watch the nuclei not flip. Then press the "match" values shown above.</div></section>
+
+<section id="N2" class="fade in" style="border-color:#d97706"><h2 style="color:#d97706">2 · Chemical environment, TMS and chemical shift</h2>
+<div class="box def">The energy gap depends slightly on the <b>other atoms nearby</b>. In methanol, CH₃OH, the three H on carbon are in a different environment from the H on oxygen, so they absorb at different field strengths. Shifts are measured from <b>tetramethylsilane, TMS, Si(CH₃)₄</b>, defined as <b>δ = 0 ppm</b>. On the spectrum δ increases towards the <b>left</b>.</div>
+<div class="row"><div class="box key"><b>Why TMS is the standard</b><ul class="obj"><li>All 12 H are equivalent, so it gives <b>one sharp peak</b>.</li><li>It is <b>inert</b> and does not react with the sample.</li><li>It is <b>volatile</b>, so it is easily removed afterwards.</li><li>It mixes well with most organic compounds.</li><li>Its peak is at a higher frequency than most other protons, so other shifts are positive.</li></ul></div>
+<div class="box ok"><b>Solvents for NMR</b><ul class="obj"><li><b>CCl₄</b> has <b>no hydrogen atoms</b>, so it gives no ¹H signal that could hide the sample's peaks.</li><li><b>CDCl₃</b> replaces ¹H with deuterium, ²H. Deuterium absorbs at a very different frequency, so the solvent does not give a ¹H peak.</li></ul></div></div>
+<table><tr><th>Environment</th><th>Typical δ / ppm (approximate)</th></tr>
+<tr><td>R–CH₃, R–CH₂–R (alkyl, on carbon)</td><td>0.7 – 1.6</td></tr><tr><td>CH₃–C=O, CH₂–C=O (next to carbonyl)</td><td>2.0 – 2.9</td></tr><tr><td>H–C–O (alcohol, ether, ester O–CH₂, O–CH₃)</td><td>3.3 – 4.3</td></tr><tr><td>Alkene =C–H</td><td>4.5 – 6.0</td></tr><tr><td>Aromatic Ar–H</td><td>6.0 – 9.0</td></tr><tr><td>Aldehyde R–CHO</td><td>9.0 – 10.0</td></tr><tr><td>Carboxylic acid R–COOH</td><td>10 – 12</td></tr><tr><td>Alcohol R–OH (varies with concentration and solvent)</td><td>about 0.5 – 5.5</td></tr><tr><td>Phenol Ar–OH</td><td>4.5 – 7.0</td></tr><tr><td>Amide N–H</td><td>5.0 – 8.5</td></tr></table>
+<div class="box warn">These are typical approximate values. In an exam, use the data table printed with the paper. Atoms such as O that <b>withdraw electrons</b> from a carbon leave its H less shielded, so δ is larger.</div></section>
+
+<section id="N3" class="fade in" style="border-color:#7c3aed"><h2 style="color:#7c3aed">3 · Spectrum builder: from displayed formula to spectrum</h2>
+<p>Choose a molecule. Hydrogens with the same coloured ring are <b>equivalent</b>. Watch the spectrum being scanned from left (high δ) to right, with TMS at 0. Tick <b>High resolution</b> to see splitting. Tick <b>Mystery</b> to hide the formula and identify the molecule.</p>
+<div class="ctrl"><label>Molecule <select id="mSel"></select></label><label><input type="checkbox" id="hr"> High resolution (splitting)</label><label><input type="checkbox" id="myst"> Mystery mode</label><button id="scan">▶ Scan again</button></div>
+<div id="cand" class="ctrl"></div><canvas id="spec" width="900" height="520"></canvas><div id="anTab"></div><div id="mRes"></div>
+<div class="tnote"><b>Cold-call:</b> switch on Mystery mode, ask the class for number of peaks, areas and splitting, then use the candidate buttons.</div></section>
+
+<section id="N4" class="fade in" style="border-color:#dc2626"><h2 style="color:#dc2626">4 · Spin–spin splitting: the n + 1 rule</h2>
+<div class="box def">A peak splits into <b>n + 1</b> lines, where <b>n is the number of ¹H on the adjacent carbon(s)</b>. The neighbouring H nuclei are each either aligned with or against the field, which slightly changes the field felt by the proton you are looking at. The relative line heights follow Pascal's triangle.</div>
+<div class="ctrl"><label>Number of adjacent ¹H, n <input type="range" id="nN" min="0" max="6" value="2"></label><button id="nPlay">▶ Replay splitting</button></div>
+<canvas id="np" width="900" height="420"></canvas><div id="npT" class="box key"></div>
+<table><tr><th>Adjacent H</th><th>Lines</th><th>Name</th><th>Intensity ratio</th></tr><tr><td>0</td><td>1</td><td>singlet</td><td>1</td></tr><tr><td>1</td><td>2</td><td>doublet</td><td>1 : 1</td></tr><tr><td>2</td><td>3</td><td>triplet</td><td>1 : 2 : 1</td></tr><tr><td>3</td><td>4</td><td>quartet</td><td>1 : 3 : 3 : 1</td></tr></table>
+<div class="box ok"><b>OH peak is usually not split:</b> the OH hydrogen is constantly exchanging with H in other molecules and any water, so one averaged singlet is seen. Equivalent H do not split each other.</div></section>
+
+<section id="N5" class="fade in" style="border-color:#0891b2"><h2 style="color:#0891b2">5 · Four-step method: worked example (an ester)</h2>
+<p>An ester used as a glue solvent shows three peaks: δ ≈ 1.2 (3H, triplet), 2.0 (3H, singlet) and 4.1 (2H, quartet). Step through the method.</p>
+<div class="ctrl"><button class="alt on" id="w1" onclick="wMode(1)">Step 1: δ values</button><button class="alt" id="w2" onclick="wMode(2)">Step 2: areas</button><button class="alt" id="w3" onclick="wMode(3)">Step 3: splitting</button><button class="alt" id="w4" onclick="wMode(4)">Step 4: put together</button></div>
+<canvas id="wk" width="900" height="470"></canvas><div id="wkT" class="box ok"></div></section>
+
+<section id="N6" class="fade in" style="border-color:#be123c"><h2 style="color:#be123c">6 · Drug detective: aspirin or paracetamol?</h2>
+<p>A tablet is either aspirin or paracetamol. Use the number of peaks and their relative areas to decide, then check the reference spectra.</p>
+<div class="ctrl"><label><input type="checkbox" id="dD"> Add D₂O (labile H disappear)</label><button id="dNew">🎲 New tablet</button><button class="alt on" id="d0" onclick="dView(0)">Tablet spectrum</button><button class="alt" id="d1" onclick="dView(1)">Aspirin reference</button><button class="alt" id="d2" onclick="dView(2)">Paracetamol reference</button></div>
+<canvas id="drug" width="900" height="560"></canvas>
+<div class="ctrl"><b>Your decision:</b><button id="gA">It is aspirin</button><button id="gP">It is paracetamol</button></div><div id="dRes" class="box key">Count the peaks and compare the relative areas.</div></section>
+
+<section id="N6b" class="fade in" style="border-color:#7c3aed"><h2 style="color:#7c3aed">7 · Labile protons and the D₂O test</h2>
+<div class="box def">In ethanol the O–H proton <b>exchanges rapidly and reversibly</b> with protons in traces of water or acid. The exchange is so fast that the neighbouring CH₂ protons see only an average, so the OH signal is a <b>single peak</b> (not split). The same happens for N–H groups in amines and amides. These are called <b>labile protons</b>.</div>
+<div class="box key"><b>D₂O test:</b> add a drop of heavy water, D₂O. The O–H or N–H proton swaps with deuterium: <b>R–OH + D₂O ⇌ R–OD + HOD</b>. Deuterium does not absorb in the ¹H region, so the OH or NH peak <b>disappears</b>. Compare the spectra with and without D₂O to prove an OH or NH group is present.</div>
+<div class="ctrl"><label><input type="checkbox" id="d2on"> Add D₂O to the ethanol sample</label></div>
+<canvas id="d2o" width="900" height="560"></canvas><div id="d2T" class="box ok"></div>
+<table><tr><th>Labile proton</th><th>Typical δ / ppm</th></tr><tr><td>Alcohol R–OH</td><td>1.0 – 5.5</td></tr><tr><td>Phenol (arene–OH)</td><td>6.5 – 7.0</td></tr><tr><td>Carboxylic acid R–COOH</td><td>11.0 – 11.7</td></tr><tr><td>Amine NH₂ / NH</td><td>1.0 – 5.5</td></tr><tr><td>Aryl amine (arene–NH₂)</td><td>3.0 – 6.0</td></tr><tr><td>Amide CONH₂ / CONH</td><td>5.0 – 12.0</td></tr></table>
+<div class="box warn">These ranges overlap with other protons and shift with <b>solvent and concentration</b>, which is why the D₂O test is used. In the drug detective above, tick <b>Add D₂O</b>: aspirin loses one peak (COOH) but paracetamol loses two (O–H and N–H).</div></section>
+
+<section id="N6c" class="fade in" style="border-color:#0369a1"><h2 style="color:#0369a1">8 · Carbon-13 NMR</h2>
+<div class="box def">Most carbon is ¹²C, which has an <b>even mass number</b> and gives no NMR signal. About <b>1%</b> of carbon atoms are ¹³C, which do absorb. In a ¹³C spectrum each <b>different carbon environment</b> gives one line, measured from TMS at 0 ppm. Unlike proton NMR, the lines are <b>not split</b>, and their heights are <b>not usually proportional</b> to the number of carbons. The solvent CDCl₃ gives a small line near 77–80 ppm that is ignored.</div>
+<div class="ctrl"><label>Molecule <select id="cSel"></select></label><label><input type="checkbox" id="cSolv"> Show CDCl₃ solvent signal</label><button id="cScan">▶ Scan again</button></div>
+<canvas id="c13" width="900" height="540"></canvas><div id="cTab"></div>
+<table><tr><th>Carbon environment</th><th>Typical δ / ppm</th></tr><tr><td>sp³ alkyl CH₃, CH₂, CH</td><td>0 – 50</td></tr><tr><td>sp³ next to alkene or arene</td><td>10 – 40</td></tr><tr><td>sp³ next to carbonyl or carboxyl (CH₂–COR, CH₂–CO₂R)</td><td>25 – 50</td></tr><tr><td>sp³ next to nitrogen</td><td>30 – 65</td></tr><tr><td>sp³ next to chlorine (CH₂–Cl)</td><td>30 – 60</td></tr><tr><td>sp³ next to oxygen (CH₂–OH, CH₂–O–CO)</td><td>50 – 70</td></tr><tr><td>sp alkyne C≡C</td><td>65 – 85</td></tr><tr><td>sp² alkene or arene C=C</td><td>110 – 160</td></tr><tr><td>nitrile C≡N</td><td>100 – 125</td></tr><tr><td>sp² carboxyl R–CO₂H, R–CO₂R</td><td>160 – 185</td></tr><tr><td>sp² carbonyl R–CHO, R–CO–R</td><td>190 – 220</td></tr></table>
+<div class="box warn">Typical values only: they vary slightly with solvent, concentration and substituents. Ring carbons in ethylbenzene are almost equivalent but are slightly different, so their lines cluster near 125–130 ppm.</div></section>
+
+<section id="N7" class="fade in" style="border-color:#475569"><h2 style="color:#475569">9 · Practice, exit ticket and key terms</h2><div id="qs"></div><h3>Exit ticket</h3><div id="quiz"></div><div class="big" id="qscore"></div><div class="pbar"><i id="qbar"></i></div><h3>Key terms</h3><div class="cards" id="cards"></div></section>
+</main>
+<footer style="max-width:1000px;margin:20px auto;padding:14px 18px;text-align:center;font-size:.85em;color:#475569;border-top:2px solid #cbd5e1">© 2026 Aasia Khawar. All rights reserved. Original explanations, questions, animations and design. Spectra are simplified teaching illustrations. No part may be copied, redistributed, sold or republished without written permission.</footer>
+<script>
+
+const $=id=>document.getElementById(id);
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:.05});document.querySelectorAll('.fade').forEach(s=>io.observe(s));
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
+function confetti(){if(RM)return;for(let k=0;k<26;k++){const c=document.createElement('div');c.className='conf';c.textContent=['🎉','⭐','✨','🎊'][k%4];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*.8+'s';document.body.append(c);setTimeout(()=>c.remove(),3500)}}
+const AA={
+ lys:{n:'Lysine',tag:'A',M:146,col:'#3b82f6',g:[['a',2.18],['b',8.95],['b',10.53]]},
+ gly:{n:'Glycine',tag:'B',M:75,col:'#22c55e',g:[['a',2.34],['b',9.60]]},
+ glu:{n:'Glutamic acid',tag:'C',M:147,col:'#ef4444',g:[['a',2.19],['a',4.25],['b',9.67]]}};
+function net(k,pH){return AA[k].g.reduce((s,g)=>s+(g[0]=='b'?1/(1+Math.pow(10,pH-g[1])):-1/(1+Math.pow(10,g[1]-pH))),0)}
+function pI(k){let lo=0,hi=14;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(net(k,m)>0)lo=m;else hi=m}return(lo+hi)/2}
+const fmt=q=>(q>0.005?'+':q<-0.005?'−':'')+Math.abs(q).toFixed(2);
+const sgn=q=>Math.abs(q)<0.15?0:q>0?1:-1;
+function dirText(q,rev){const s=sgn(q);if(!s)return 'stays near the origin';const toCathode=s>0;return 'moves towards the '+(toCathode?'negative electrode (cathode)':'positive electrode (anode)')}
+function rr(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
+function glow(g,x,y,r,col,al){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'#0000');g.globalAlpha=al;g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1}
+function lab(g,t,x,y,c,s,al){g.globalAlpha=al==null?1:al;g.fillStyle=c||'#e2e8f0';g.font='bold '+(s||13)+'px Segoe UI,Arial';g.textAlign='center';g.fillText(t,x,y);g.textAlign='left';g.globalAlpha=1}
+const DPR=Math.min(devicePixelRatio||1,2),ANIMS=[];
+function reg(id,draw){const c=$(id),w=c.width,h=c.height;c.width=w*DPR;c.height=h*DPR;const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);const a={g,w,h,draw,vis:true,t:0};new IntersectionObserver(e=>a.vis=e[0].isIntersecting).observe(c);ANIMS.push(a)}
+(function f(){ANIMS.forEach(a=>{if(!a.vis)return;a.t++;a.g.clearRect(0,0,a.w,a.h);a.draw(a.g,a.t,a.w,a.h)});requestAnimationFrame(f)})();
+
+/* generic scheme card */
+function qcard(el,title,steps,k){const d=document.createElement('div');d.className='qbox';let wimg='';
+ d.innerHTML='<b>'+title+'</b><textarea class="ans" rows="4" placeholder="Write your answer here, or upload a photo of your work below"></textarea><div class="work" tabindex="0"><span>📤 <b>Student work:</b> click to upload a photo, drag a file here, or paste (Ctrl+V)</span></div><input type="file" accept="image/*" style="display:none"><button class="chk">✔ Check my answer</button><button class="nx">Show next point</button><button class="rs alt">Try again</button><div class="score"></div><div class="pbar"><i></i></div><ul class="mk">'+steps.map((s,n)=>'<li class="pend"><input type="checkbox" disabled><span class="ic" data-n="'+(n+1)+'">'+(n+1)+'</span><div><b>Mark point '+(n+1)+'</b><div class="ex">'+s+'<div class="tk">☝ Tick the box if your answer had this.</div></div></div></li>').join('')+'</ul>';
+ const t=d.querySelector('textarea'),z=d.querySelector('.work'),fi=d.querySelector('input[type=file]'),[c,b,r]=d.querySelectorAll('button:not(.rm)'),sc=d.querySelector('.score'),pb=d.querySelector('.pbar i'),lis=[...d.querySelectorAll('.mk li')],N=steps.length;let tm=[],done=false;
+ const ph=z.innerHTML;const showW=()=>{z.innerHTML=wimg?'<img src="'+wimg+'" alt="student work"><small>Student work added · click image to replace</small><br><button class="rm">✖ Remove</button>':ph;const rm=z.querySelector('.rm');if(rm)rm.onclick=ev=>{ev.stopPropagation();wimg='';showW()}};
+ const loadW=f=>{if(!f||!f.type.startsWith('image'))return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1200/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);wimg=cv.toDataURL('image/jpeg',.8);showW()};im.src=rd.result};rd.readAsDataURL(f)};
+ z.onclick=ev=>{if(ev.target.tagName!='BUTTON')fi.click()};fi.onchange=ev=>{loadW(ev.target.files[0]);ev.target.value=''};z.addEventListener('paste',ev=>{const it=[...(ev.clipboardData||{}).items||[]].find(x=>x.type.startsWith('image'));if(it){ev.preventDefault();loadW(it.getAsFile())}});z.addEventListener('dragover',ev=>{ev.preventDefault();z.classList.add('over')});z.addEventListener('dragleave',()=>z.classList.remove('over'));z.addEventListener('drop',ev=>{ev.preventDefault();z.classList.remove('over');loadW(ev.dataTransfer.files[0])});
+ const upd=()=>{const sh=lis.filter(x=>!x.classList.contains('pend')),got=sh.filter(x=>x.querySelector('input').checked).length;sh.forEach(x=>{const on=x.querySelector('input').checked;x.classList.toggle('hit',on);x.classList.toggle('miss',!on&&x.dataset.rev=='1');x.querySelector('.ic').textContent=on?'✓':(x.dataset.rev=='1'?'✗':x.querySelector('.ic').dataset.n)});pb.style.width=(100*got/N)+'%';if(sh.length==N){sc.innerHTML='Mark points earned: <b>'+got+' / '+N+'</b> '+(got==N?'🎉 Full marks!':got==0?'— study the points above and try again':'— nearly there');if(got==N&&!done){done=true;confetti()}if(got<N)done=false}};
+ lis.forEach(x=>x.querySelector('input').onchange=upd);const rev=x=>{x.classList.remove('pend');x.classList.add('shown');x.dataset.rev='1';x.querySelector('input').disabled=false};
+ c.onclick=()=>{if(!t.value.trim()&&!wimg){sc.innerHTML='✍ Have a go first – write or upload your answer, then check!';t.focus();return}tm.forEach(clearTimeout);tm=[];sc.innerHTML='<span class="pen">🖊️</span> marking…';lis.filter(x=>x.classList.contains('pend')).forEach((x,n)=>tm.push(setTimeout(()=>{rev(x);upd();if(lis.every(y=>!y.classList.contains('pend')))sc.innerHTML='Now tick each mark point you earned ✔'},900*(n+1))))};
+ b.onclick=()=>{const x=lis.find(y=>y.classList.contains('pend'));if(x){rev(x);upd()}};
+ r.onclick=()=>{tm.forEach(clearTimeout);tm=[];done=false;t.value='';wimg='';showW();lis.forEach((x,n)=>{x.className='pend';x.dataset.rev='';const i=x.querySelector('input');i.checked=false;i.disabled=true;x.querySelector('.ic').textContent=n+1});sc.innerHTML='';pb.style.width='0'};
+ el.append(d)}
+
+const bgd=(g,W,H)=>{const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#0f172a');q.addColorStop(1,'#1e293b');g.fillStyle=q;g.fillRect(0,0,W,H)};
+function bnd(g,x1,y1,x2,y2,o,col,w,al,dash){g.globalAlpha=al==null?1:al;g.strokeStyle=col||'#e2e8f0';g.lineWidth=w||3;if(dash)g.setLineDash([5,4]);const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L*4,ny=dx/L*4;o=o||1;for(let k=0;k<o;k++){const s=k-(o-1)/2;g.beginPath();g.moveTo(x1+nx*s,y1+ny*s);g.lineTo(x2+nx*s,y2+ny*s);g.stroke()}g.setLineDash([]);g.globalAlpha=1}
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
+const lerp=(a,b,t)=>a+(b-a)*t,G=(t,m,s)=>Math.exp(-.5*((t-m)/s)**2);
+let tsec=0,tint=null;
+$('tg').onclick=()=>{if(tint){clearInterval(tint);tint=null;$('tg').textContent='⏱ Start timer'}else{tint=setInterval(()=>{tsec++;$('tm').textContent=String(Math.floor(tsec/60)).padStart(2,'0')+':'+String(tsec%60).padStart(2,'0')},1000);$('tg').textContent='⏸ Pause'}};
+$('tr').onclick=()=>{tsec=0;$('tm').textContent='00:00'};
+$('pm').onclick=()=>{document.body.classList.toggle('present');$('pm').classList.toggle('on')};
+$('nt').onclick=()=>{document.body.classList.toggle('nonotes');$('nt').classList.toggle('on')};
+const PAL=['#f59e0b','#38bdf8','#4ade80','#f472b6','#a78bfa','#fb7185'],COL={H:'#f1f5f9',C:'#64748b',N:'#2563eb',O:'#ef4444',Cl:'#16a34a'},RAD={H:10,C:13,N:14,O:14,Cl:15};
+function atomE(g,s,x,y,env){g.fillStyle=COL[s];if((s=='H'||s=='C')&&env!=null){g.strokeStyle=PAL[env];g.lineWidth=4;glow(g,x,y,18,PAL[env],.45)}g.beginPath();g.arc(x,y,RAD[s],0,7);g.fill();if((s=='H'||s=='C')&&env!=null)g.stroke();lab(g,s,x,y+4,s=='H'?'#0f172a':'#fff',s=='H'?11:13)}
+function subE(g,sb,x,y){const up=sb[1]=='u',sy=y+(up?-46:46);bnd(g,x,y,x,sy,sb[2]||1);atomE(g,sb[0],x,sy,sb[3])}
+function chainE(g,nodes,xs,y){for(let i=0;i<nodes.length-1;i++)bnd(g,xs[i],y,xs[i+1],y,nodes[i].b||1);nodes.forEach((n,i)=>(n.sub||[]).forEach(sb=>subE(g,sb,xs[i],y)));nodes.forEach((n,i)=>atomE(g,n.s,xs[i],y,n.env))}
+const binom=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)},SPN=['singlet','doublet','triplet','quartet','pentet','sextet','septet'];
+function plotSpec(g,envs,o){const ox=o.ox,oy=o.oy,w=o.w,h=o.h,xd=d=>ox+(12-d)/12.6*w;g.strokeStyle='#94a3b8';g.lineWidth=2;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox+w,oy);g.stroke();for(let d=0;d<=12;d++){const x=xd(d);g.beginPath();g.moveTo(x,oy);g.lineTo(x,oy+6);g.stroke();lab(g,d,x,oy+20,'#cbd5e1',11)}lab(g,'chemical shift, δ / ppm  (δ increases to the left)',ox+w/2,oy+40,'#cbd5e1',12);
+ const maxH=o.maxH||Math.max(...envs.map(e=>e.nH)),hs=h*.75/maxH,J=.14,prog=o.prog==null?1:o.prog,limX=ox+prog*w;
+ if(o.tms!==false&&limX>=xd(0)-12){g.beginPath();g.moveTo(xd(1),oy);for(let x=xd(1);x<=Math.min(limX,ox+w);x++){const dd=12-(x-ox)/w*12.6;g.lineTo(x,oy-h*.8*G(dd,0,.025))}g.strokeStyle='#e2e8f0';g.lineWidth=2.5;g.stroke();lab(g,'TMS',xd(0),oy-h*.8-26,'#e2e8f0',12);lab(g,'δ = 0 (reference)',xd(0)-20,oy-h*.8-10,'#e2e8f0',11)}
+ envs.forEach((e,i)=>{const col=o.cols?o.cols[i]:PAL[i%6],lines=[];if(o.hi){for(let k=0;k<=e.nb;k++)lines.push([e.d+(k-e.nb/2)*J,binom(e.nb,k)/2**e.nb*1.5])}else lines.push([e.d,1]);const sg=o.hi?.028:.05;let last=ox;g.beginPath();g.moveTo(ox,oy);for(let x=0;x<=w;x++){const px=ox+x;if(px>limX)break;const dd=12-x/w*12.6;let y=0;lines.forEach(([c,f])=>y+=e.nH*f*hs*G(dd,c,sg));g.lineTo(px,oy-y);last=px}g.lineTo(last,oy);g.fillStyle=col+'44';g.fill();g.strokeStyle=col;g.lineWidth=2.5;g.stroke();
+  const mx=Math.max(...lines.map(l=>e.nH*l[1]*hs));if(limX>xd(e.d)+24&&!e.hide){const px=xd(e.d);lab(g,e.nH+'H'+(o.hi?' · '+SPN[Math.min(6,e.nb)]:''),px,oy-mx-12,col,13);if(o.dlab!==false)lab(g,'δ '+e.d,px,oy-mx-28,col,12);if(o.assign&&e.lab)lab(g,e.lab,px,oy-mx-44,col,11)}});
+ if(prog<1){g.strokeStyle='#fde047';g.setLineDash([5,5]);g.lineWidth=2;g.beginPath();g.moveTo(limX,oy-h-10);g.lineTo(limX,oy);g.stroke();g.setLineDash([])}}
+/* ---- 1 spin ---- */
+const SPOS=[];for(let r=0;r<2;r++)for(let c=0;c<7;c++)SPOS.push([80+c*62,130+r*100]);
+const SP=SPOS.map((p,i)=>({x:p[0],y:p[1],ang:0,tgt:0}));let sw=-1,flipT=0,sResult='';
+$('sSend').onclick=()=>{sw=0;sResult=''};
+const needF=()=>20+.8*$('sB').value;$('sNeed').textContent='';
+reg('spin',(g,t,W,H)=>{bgd(g,W,H);const B=+$('sB').value,F=+$('sF').value,need=needF();$('sNeed').textContent='Resonance frequency needed ≈ '+Math.round(need);
+ const na=8+Math.round(B/50);SP.forEach((p,i)=>{if(flipT<=0)p.tgt=i<na?0:Math.PI});
+ if(sw>=0){sw+=3;if(sw>=420){if(Math.abs(F-need)<=4){const a=SP.filter(p=>p.tgt==0).slice(0,3);a.forEach(p=>p.tgt=Math.PI);flipT=240;sResult='ok'}else sResult='no';sw=-1}}
+ if(flipT>0){flipT--;if(flipT==0)SP.forEach((p,i)=>p.tgt=i<na?0:Math.PI)}
+ g.fillStyle='rgba(56,189,248,.1)';rr(g,30,70,520,260,12);g.fill();g.strokeStyle='#38bdf8';g.setLineDash([6,5]);g.lineWidth=2;g.stroke();g.setLineDash([]);
+ g.fillStyle='#38bdf8';g.beginPath();g.moveTo(30,50);g.lineTo(20,70);g.lineTo(40,70);g.fill();lab(g,'applied field B₀',110,62,'#7dd3fc',13);
+ lab(g,'sample in the magnet: each circle is a ¹H nucleus (proton)',290,350,'#e2e8f0',12);
+ SP.forEach(p=>{p.ang+=(p.tgt-p.ang)*.08;const c=p.tgt==0?'#38bdf8':'#fb923c';glow(g,p.x,p.y,26,c,.35);g.fillStyle='#e2e8f0';g.beginPath();g.arc(p.x,p.y,15,0,7);g.fill();lab(g,'H⁺',p.x,p.y+4,'#0f172a',10);g.save();g.translate(p.x,p.y);g.rotate(p.ang);g.strokeStyle=c;g.lineWidth=4;g.beginPath();g.moveTo(0,28);g.lineTo(0,-28);g.stroke();g.fillStyle=c;g.beginPath();g.moveTo(0,-38);g.lineTo(-8,-26);g.lineTo(8,-26);g.fill();g.restore()});
+ if(sw>=0){g.strokeStyle='#fde047';g.lineWidth=3;g.beginPath();for(let x=0;x<sw&&x<520;x+=2){const y=370+Math.sin(x/(60-F*.45+10)*3)*12;x?g.lineTo(30+x,y):g.moveTo(30,y)}g.stroke();lab(g,'radiowaves',300,400,'#fde047',12)}
+ const gap=40+1.2*B,yl=340,yu=yl-gap,x0=640,x1=860;g.strokeStyle='#38bdf8';g.lineWidth=4;g.beginPath();g.moveTo(x0,yl);g.lineTo(x1,yl);g.stroke();g.strokeStyle='#fb923c';g.beginPath();g.moveTo(x0,yu);g.lineTo(x1,yu);g.stroke();
+ lab(g,'against the field (higher energy)',750,yu-10,'#fdba74',12);lab(g,'with the field (lower energy)',750,yl+20,'#7dd3fc',12);lab(g,'Energy',600,200,'#cbd5e1',12);
+ const nup=SP.filter(p=>p.tgt==0).length,ndn=14-nup;for(let i=0;i<nup;i++){g.fillStyle='#38bdf8';g.beginPath();g.arc(655+i*14,yl-10,5,0,7);g.fill()}for(let i=0;i<ndn;i++){g.fillStyle='#fb923c';g.beginPath();g.arc(655+i*14,yu-10-0,5,0,7);g.fill()}
+ g.strokeStyle='#fde047';g.lineWidth=3;g.beginPath();g.moveTo(820,yl-4);g.lineTo(820,yu+6);g.stroke();g.fillStyle='#fde047';g.beginPath();g.moveTo(820,yu);g.lineTo(813,yu+12);g.lineTo(827,yu+12);g.fill();lab(g,'ΔE',845,(yl+yu)/2+4,'#fde047',15);lab(g,'(radiowave energy)',770,(yl+yu)/2+4,'#fde047',11);
+ lab(g,'bigger B₀ → bigger ΔE',750,40,'#cbd5e1',12);
+ $('spinT').innerHTML=sResult=='ok'?'<b>Resonance!</b> The radiowave energy matches ΔE, so some nuclei absorb it and <b>flip</b> from "with" to "against" the field. This absorption is detected as an NMR signal.':sResult=='no'?'<b>No flip.</b> The radiowave frequency does not match ΔE, so nothing is absorbed. Adjust the frequency to the value shown and send again.':'Set the radiowave frequency to the resonance value, then press <b>Send radiowaves</b>. (The difference in the numbers of nuclei is exaggerated for display.)'});
+/* ---- molecules ---- */
+const hh=e=>[['H','u',1,e],['H','d',1,e]],Hn=e=>({s:'H',env:e}),Cc=e=>({s:'C',sub:hh(e)}),COn=()=>({s:'C',sub:[['O','u',2]]}),On=()=>({s:'O'});
+const MOL=[
+{id:'methanol',name:'Methanol',f:'CH₃OH',nodes:[Hn(0),Cc(0),On(),Hn(1)],envs:[{d:3.4,nH:3,nb:0,lab:'CH₃–O'},{d:4.8,nH:1,nb:0,lab:'O–H'}]},
+{id:'ethanol',name:'Ethanol',f:'CH₃CH₂OH',nodes:[Hn(0),Cc(0),Cc(1),On(),Hn(2)],envs:[{d:1.2,nH:3,nb:2,lab:'CH₃'},{d:3.7,nH:2,nb:3,lab:'CH₂–O'},{d:5.4,nH:1,nb:0,lab:'O–H'}]},
+{id:'propanol',name:'Propan-1-ol',f:'CH₃CH₂CH₂OH',nodes:[Hn(0),Cc(0),Cc(1),Cc(2),On(),Hn(3)],envs:[{d:0.9,nH:3,nb:2,lab:'CH₃'},{d:1.6,nH:2,nb:5,lab:'CH₂'},{d:3.6,nH:2,nb:2,lab:'CH₂–O'},{d:5.0,nH:1,nb:0,lab:'O–H'}]},
+{id:'propanone',name:'Propanone',f:'CH₃COCH₃',nodes:[Hn(0),Cc(0),COn(),Cc(0),Hn(0)],envs:[{d:2.1,nH:6,nb:0,lab:'CH₃–C=O (both)'}]},
+{id:'ethanal',name:'Ethanal',f:'CH₃CHO',nodes:[Hn(0),Cc(0),{s:'C',sub:[['O','u',2],['H','d',1,1]]}],envs:[{d:2.2,nH:3,nb:1,lab:'CH₃–C=O'},{d:9.7,nH:1,nb:3,lab:'CHO'}]},
+{id:'methylethanoate',name:'Methyl ethanoate',f:'CH₃COOCH₃',nodes:[Hn(0),Cc(0),COn(),On(),Cc(1),Hn(1)],envs:[{d:2.0,nH:3,nb:0,lab:'CH₃–C=O'},{d:3.7,nH:3,nb:0,lab:'O–CH₃'}]},
+{id:'ethylethanoate',name:'Ethyl ethanoate',f:'CH₃COOCH₂CH₃',nodes:[Hn(0),Cc(0),COn(),On(),Cc(1),Cc(2),Hn(2)],envs:[{d:2.0,nH:3,nb:0,lab:'CH₃–C=O'},{d:4.1,nH:2,nb:3,lab:'O–CH₂'},{d:1.2,nH:3,nb:2,lab:'CH₃'}]},
+{id:'dichloroethane',name:'1,1-Dichloroethane',f:'CH₃CHCl₂',nodes:[Hn(0),Cc(0),{s:'C',sub:[['H','u',1,1],['Cl','d']]},{s:'Cl'}],envs:[{d:2.0,nH:3,nb:1,lab:'CH₃'},{d:5.9,nH:1,nb:3,lab:'CHCl₂'}]}];
+MOL.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=m.name+'  ('+m.f+')';$('mSel').append(o)});
+let prog=0,ms={on:false,ans:false},cur=0;
+function hidden(){return ms.on&&!ms.ans}
+function anTable(){const m=MOL[cur],hi=$('hr').checked,hd=hidden();$('anTab').innerHTML='<table><tr><th>Peak</th><th>δ / ppm</th><th>Relative area</th><th>Adjacent ¹H (n)</th><th>Splitting (n+1)</th>'+(hd?'':'<th>Group</th>')+'</tr>'+m.envs.map((e,i)=>'<tr><td><span style="color:'+PAL[i]+';font-size:1.4em">●</span></td><td>'+e.d+'</td><td>'+e.nH+'H</td><td>'+e.nb+'</td><td>'+(hi?SPN[Math.min(6,e.nb)]+' ('+(e.nb+1)+' lines)':'<i>tick High resolution</i>')+'</td>'+(hd?'':'<td>'+e.lab+'</td>')+'</tr>').join('')+'</table>'}
+function pick(i){cur=i;$('mSel').value=i;prog=0;anTable()}
+$('mSel').onchange=()=>pick(+$('mSel').value);$('hr').onchange=anTable;$('scan').onclick=()=>{prog=0};
+function buildCand(){const c=$('cand');c.innerHTML='';if(!ms.on)return;c.append(Object.assign(document.createElement('b'),{textContent:'Which molecule is it?'}));MOL.forEach((m,i)=>{const b=document.createElement('button');b.className='alt';b.textContent=m.name;b.onclick=()=>{if(ms.ans)return;const ok=i==cur;b.classList.add(ok?'good':'bad');if(ok){ms.ans=true;$('mRes').innerHTML='<div class="box ok">✅ Correct: <b>'+m.name+'</b>, '+m.f+'. Number of peaks = number of H environments ('+m.envs.length+').</div>';$('mSel').parentElement.style.display='';anTable()}else $('mRes').innerHTML='<div class="box warn">Not '+m.name+'. Check the number of peaks, the areas and the splitting again.</div>'};c.append(b)})}
+$('myst').onchange=()=>{ms.on=$('myst').checked;ms.ans=false;$('mRes').innerHTML='';if(ms.on){pick(Math.floor(Math.random()*MOL.length));$('mSel').parentElement.style.display='none';$('hr').checked=true}else $('mSel').parentElement.style.display='';buildCand();anTable()};
+anTable();
+reg('spec',(g,t,W,H)=>{bgd(g,W,H);if(prog<1)prog=Math.min(1,prog+.0035);const m=MOL[cur],hd=hidden(),hi=$('hr').checked;
+ if(hd){lab(g,'❓ Mystery molecule: use the spectrum to deduce the structure',W/2,120,'#fde047',20)}else{const n=m.nodes,step=64,xs=n.map((q,i)=>W/2-(n.length-1)*step/2+i*step);chainE(g,n,xs,120);lab(g,m.name+'  ('+m.f+')',W/2,28,'#fde047',15);
+  m.envs.forEach((e,i)=>{lab(g,'● '+e.lab+' ('+e.nH+'H)',W/2+(i-(m.envs.length-1)/2)*190,222,PAL[i],13)})}
+ plotSpec(g,m.envs,{ox:70,oy:470,w:780,h:200,hi:hi,prog:prog,assign:!hd});
+ lab(g,hi?'High-resolution spectrum':'Low-resolution spectrum',W/2,250,'#cbd5e1',13)});
+/* ---- 4 n+1 ---- */
+let npT=0;$('nPlay').onclick=()=>{npT=0};$('nN').oninput=()=>{npT=0};
+reg('np',(g,t,W,H)=>{bgd(g,W,H);npT++;const n=+$('nN').value,lv=Math.min(n,Math.floor(npT/45)),cx=250,d=48;
+ lab(g,'Splitting tree: each neighbouring ¹H splits every line in two',cx,26,'#fde047',13);
+ for(let l=0;l<=lv;l++){const y=70+l*48;for(let k=0;k<=l;k++){const x=cx+(k-l/2)*d,c=binom(l,k);g.strokeStyle='#fde047';g.lineWidth=3;g.beginPath();g.moveTo(x,y+14);g.lineTo(x,y-6-Math.min(18,c*3));g.stroke();lab(g,c,x+0,y+30,'#e2e8f0',12);if(l>0){for(const pk of [k-1,k]){if(pk>=0&&pk<=l-1){const px=cx+(pk-(l-1)/2)*d;g.strokeStyle='#64748b';g.lineWidth=1.5;g.beginPath();g.moveTo(px,y-48+14);g.lineTo(x,y-6);g.stroke()}}}}lab(g,l==0?'start: one line':'after '+l+' neighbour'+(l>1?'s':''),70,y+8,'#94a3b8',11)}
+ lab(g,'Neighbouring ¹H nuclei (aligned ↑ or against ↓)',690,50,'#fde047',13);for(let i=0;i<n;i++){const x=690+(i-(n-1)/2)*50,s=Math.sin(t/20+i*2)>0;g.fillStyle='#e2e8f0';g.beginPath();g.arc(x,90,15,0,7);g.fill();lab(g,'H',x,94,'#0f172a',12);g.strokeStyle=s?'#38bdf8':'#fb923c';g.lineWidth=3;g.beginPath();g.moveTo(x,s?122:106);g.lineTo(x,s?106:122);g.stroke()}if(!n)lab(g,'no neighbouring H',690,95,'#94a3b8',13);
+ const ox=560,oy=370,sp=26;g.strokeStyle='#94a3b8';g.lineWidth=2;g.beginPath();g.moveTo(ox-40,oy);g.lineTo(ox+270,oy);g.stroke();const mx=Math.max(...Array.from({length:n+1},(_,k)=>binom(n,k)));
+ if(lv>=n){for(let k=0;k<=n;k++){const x=ox+135+(k-n/2)*sp,hh2=140*binom(n,k)/mx;g.strokeStyle='#4ade80';g.lineWidth=5;g.beginPath();g.moveTo(x,oy);g.lineTo(x,oy-hh2);g.stroke();lab(g,binom(n,k),x,oy-hh2-8,'#bbf7d0',12)}lab(g,SPN[n],ox+135,oy+28,'#4ade80',16)}else lab(g,'building the multiplet...',ox+135,oy-60,'#94a3b8',13);
+ $('npT').innerHTML='<b>n = '+n+'</b> adjacent ¹H gives <b>'+(n+1)+' lines</b>: a <b>'+SPN[n]+'</b> with intensity ratio <b>'+Array.from({length:n+1},(_,k)=>binom(n,k)).join(' : ')+'</b>.'});
+/* ---- 5 worked example ---- */
+const EE=MOL[6];let wm=1,wt=0;function wMode(i){wm=i;wt=0;[1,2,3,4].forEach(k=>$('w'+k).classList.toggle('on',k==i));$('wkT').innerHTML=['<b>Step 1: δ values.</b> 1.2 ppm fits R–CH₃; 2.0 ppm fits CH₃–C=O; 4.1 ppm fits H–C–O (an O–CH₂).','<b>Step 2: areas.</b> 3H, 3H, 2H: a CH₃ at 1.2, a CH₃ at 2.0 and a CH₂ at 4.1. Total 8 H.','<b>Step 3: splitting.</b> 1.2 is a triplet (n = 2): CH₃ is next to CH₂. 4.1 is a quartet (n = 3): CH₂ is next to CH₃. 2.0 is a singlet (n = 0): CH₃ is next to a carbon with no H.','<b>Step 4: put it together.</b> CH₃–C(=O)–O–CH₂–CH₃ is <b>ethyl ethanoate</b>.'][i-1]}wMode(1);
+reg('wk',(g,t,W,H)=>{bgd(g,W,H);wt++;const a=ease(wt/40),ox=70,oy=440,w=780,h=170,xd=d=>ox+(12-d)/12.6*w;
+ if(wm==1){[[0.7,1.6,'R–CH₃ range'],[2.0,2.9,'CH₃–C=O range'],[3.3,4.3,'H–C–O range']].forEach(([lo,hi2,tx],i)=>{g.fillStyle=PAL[[2,0,1][i]]+'33';g.fillRect(xd(hi2),oy-h-40,xd(lo)-xd(hi2),h+40);lab(g,tx,(xd(lo)+xd(hi2))/2,oy-h-50+0,PAL[[2,0,1][i]],12,a)});lab(g,'Step 1: match each δ to the data table',W/2,30,'#fde047',16);[['1.2 ppm → R–CH₃ (or R–CH₂–R)',2],['2.0 ppm → CH₃–C=O',0],['4.1 ppm → H–C–O (O–CH₂)',1]].forEach(([tx,i],k)=>lab(g,tx,W/2,70+k*34,PAL[i],16,a))}
+ if(wm==2){lab(g,'Step 2: use the areas to count the H atoms',W/2,30,'#fde047',16);[['1.2 ppm: 3H → CH₃',2],['2.0 ppm: 3H → CH₃',0],['4.1 ppm: 2H → CH₂',1]].forEach(([tx,i],k)=>lab(g,tx,W/2,80+k*34,PAL[i],17,a));lab(g,'ratio 3 : 3 : 2  (total 8 H)',W/2,200,'#e2e8f0',15,a)}
+ if(wm==3){lab(g,'Step 3: n + 1 rule',W/2,30,'#fde047',16);[['4.1 ppm quartet → 3 H on the neighbouring carbon → CH₃',1],['1.2 ppm triplet → 2 H on the neighbouring carbon → CH₂',2],['2.0 ppm singlet → no H on the neighbouring carbon',0]].forEach(([tx,i],k)=>lab(g,tx,W/2,80+k*34,PAL[i],15,a))}
+ if(wm==4){const n=EE.nodes,xs=n.map((q,i)=>W/2-(n.length-1)*60/2+i*60);chainE(g,n,xs,110);lab(g,'CH₃COOCH₂CH₃  ethyl ethanoate',W/2,28,'#fde047',16);lab(g,'CH₃–C=O (singlet)',xs[1],200,PAL[0],12);lab(g,'O–CH₂ (quartet)',xs[4],200,PAL[1],12);lab(g,'CH₃ (triplet)',xs[5]+30,215,PAL[2],12)}
+ plotSpec(g,EE.envs,{ox,oy,w,h,hi:wm>=3,prog:Math.min(1,wt/200),assign:wm==4,cols:[PAL[0],PAL[1],PAL[2]]})});
+/* ---- 6 drug detective ---- */
+const ASP=[{d:2.3,nH:3,nb:0},{d:8.1,nH:1,nb:0},{d:7.6,nH:1,nb:0},{d:7.3,nH:1,nb:0},{d:7.1,nH:1,nb:0},{d:11.0,nH:1,nb:0,lab:1}];
+const PAR=[{d:2.1,nH:3,nb:0},{d:6.8,nH:2,nb:0},{d:7.4,nH:2,nb:0},{d:7.9,nH:1,nb:0,lab:1},{d:5.5,nH:1,nb:0,lab:1}];
+let tab=Math.random()<.5?0:1,dv=0,dAns=false,dpr=0;function dView(i){dv=i;dpr=0;[0,1,2].forEach(k=>$('d'+k).classList.toggle('on',k==i))}
+$('dNew').onclick=()=>{tab=Math.random()<.5?0:1;dAns=false;dView(0);$('dRes').innerHTML='New tablet loaded. Count the peaks and compare the relative areas.'};
+function hex(g,cx,cy,r){g.strokeStyle='#cbd5e1';g.lineWidth=3;g.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;k?g.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):g.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}g.closePath();g.stroke();g.beginPath();g.arc(cx,cy,r*.55,0,7);g.stroke()}
+function ringH(g,cx,cy,r,k,env){const a=k*Math.PI/3,vx=cx+r*Math.cos(a),vy=cy+r*Math.sin(a),hx=cx+(r+34)*Math.cos(a),hy=cy+(r+34)*Math.sin(a);bnd(g,vx,vy,hx,hy,1);atomE(g,'H',hx,hy,env)}
+function vtx(cx,cy,r,k){const a=k*Math.PI/3;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+function drawAsp(g){const cx=200,cy=150,r=40;hex(g,cx,cy,r);[[0,1],[1,2],[2,3],[3,4]].forEach(([k,e])=>ringH(g,cx,cy,r,k,e));
+ const v5=vtx(cx,cy,r,5),v4=vtx(cx,cy,r,4);bnd(g,v5[0],v5[1],250,92,1);atomE(g,'C',250,92);bnd(g,250,92,250,46,2);atomE(g,'O',250,46);bnd(g,250,92,296,92,1);atomE(g,'O',296,92);bnd(g,296,92,326,92,1);atomE(g,'H',326,92,5);
+ bnd(g,v4[0],v4[1],150,92,1);atomE(g,'O',150,92);bnd(g,150,92,104,92,1);atomE(g,'C',104,92);bnd(g,104,92,104,46,2);atomE(g,'O',104,46);bnd(g,104,92,58,92,1);atomE(g,'C',58,92);[[58,46],[58,138],[12,92]].forEach(([x,y])=>{bnd(g,58,92,x,y,1);atomE(g,'H',x,y,0)});lab(g,'aspirin',200,236,'#fde047',15)}
+function drawPar(g){const cx=640,cy=150,r=40;hex(g,cx,cy,r);[[1,2],[2,1],[4,1],[5,2]].forEach(([k,e])=>ringH(g,cx,cy,r,k,e));
+ const v0=vtx(cx,cy,r,0),v3=vtx(cx,cy,r,3);bnd(g,v3[0],v3[1],v3[0]-46,150,1);atomE(g,'O',v3[0]-46,150);bnd(g,v3[0]-46,150,v3[0]-92,150,1);atomE(g,'H',v3[0]-92,150,4);
+ bnd(g,v0[0],150,v0[0]+46,150,1);atomE(g,'N',v0[0]+46,150);bnd(g,v0[0]+46,150,v0[0]+46,196,1);atomE(g,'H',v0[0]+46,196,3);bnd(g,v0[0]+46,150,v0[0]+92,150,1);atomE(g,'C',v0[0]+92,150);bnd(g,v0[0]+92,150,v0[0]+92,104,2);atomE(g,'O',v0[0]+92,104);bnd(g,v0[0]+92,150,v0[0]+138,150,1);atomE(g,'C',v0[0]+138,150);[[v0[0]+138,104],[v0[0]+138,196],[v0[0]+184,150]].forEach(([x,y])=>{bnd(g,v0[0]+138,150,x,y,1);atomE(g,'H',x,y,0)});lab(g,'paracetamol',620,236,'#fde047',15)}
+reg('drug',(g,t,W,H)=>{bgd(g,W,H);drawAsp(g);drawPar(g);dpr=Math.min(1,dpr+.004);let envs=dv==0?(tab==0?ASP:PAR):(dv==1?ASP:PAR);if($('dD').checked)envs=envs.filter(e=>!e.lab);const isTab=dv==0;
+ lab(g,isTab?'Tablet (unknown) – relative areas shown above each peak':(dv==1?'Aspirin reference spectrum':'Paracetamol reference spectrum'),W/2,262,'#cbd5e1',14);
+ plotSpec(g,envs,{ox:70,oy:520,w:780,h:200,prog:dpr,dlab:false,cols:isTab?envs.map(()=>'#cbd5e1'):envs.map((e,i)=>PAL[i%6])})});
+function dGuess(x){const ok=x==tab;dAns=true;$('dRes').innerHTML=(ok?'✅ Correct. ':'❌ Not quite. ')+(tab==0?'The tablet is <b>aspirin</b>: six peaks with areas 3 : 1 : 1 : 1 : 1 : 1, including a 1H peak far downfield (COOH, about 11 ppm) and four separate 1H aromatic peaks.':'The tablet is <b>paracetamol</b>: five peaks with areas 3 : 2 : 2 : 1 : 1. The two 2H peaks are the two pairs of equivalent ring H, the 3H peak is the CH₃ and the two 1H peaks are N–H and O–H.')}
+$('gA').onclick=()=>dGuess(0);$('gP').onclick=()=>dGuess(1);
+/* ---- practice ---- */
+[['Q1 (a) Why is TMS used as the standard in proton NMR? [3]',['All 12 H are <b>equivalent</b>, giving <b>one sharp peak</b> at δ = 0.','It is <b>inert</b> and does not react with the sample.','It is <b>volatile</b> (easily removed) and mixes with organic compounds.']],
+['Q1 (b) Why is CCl₄ a suitable NMR solvent, and why is CDCl₃ used instead of CHCl₃? [3]',['CCl₄ contains <b>no ¹H atoms</b>, so it gives no ¹H signal.','In CDCl₃ the H is replaced by <b>deuterium (²H)</b>.','²H does <b>not absorb at the ¹H frequency</b>, so the solvent does not hide the sample peaks.']],
+['Q2 How many peaks are in the low-resolution ¹H NMR spectrum of (a) propanone (b) ethanol (c) ethyl ethanoate? Give the relative areas. [4]',['<b>(a)</b> 1 peak (6H, all H equivalent).','<b>(b)</b> 3 peaks: CH₃ (3H), CH₂ (2H), OH (1H).','<b>(c)</b> 3 peaks: 3H (CH₃CO), 2H (OCH₂), 3H (CH₃).']],
+['Q3 Predict the splitting of each peak in 1,1-dichloroethane, CH₃CHCl₂. [3]',['CH₃: next to <b>1 H</b> so a <b>doublet</b> (3H).','CH: next to <b>3 H</b> so a <b>quartet</b> (1H).','CH₃ is more shielded (low δ, about 2) and CHCl₂ has higher δ (about 6).']],
+['Q4 Explain why the OH peak in ethanol is usually a singlet. [2]',['The OH hydrogen <b>exchanges rapidly</b> with H in other molecules and water.','So an <b>averaged single peak</b> is seen and no splitting by neighbours.']],
+['Q5 A compound C₄H₈O₂ shows peaks at δ 1.2 (3H, triplet), 2.0 (3H, singlet), 4.1 (2H, quartet). Deduce the structure. [4]',['2.0 singlet 3H: <b>CH₃–C=O</b> with no H on the adjacent carbon.','4.1 quartet 2H: <b>O–CH₂</b> next to CH₃.','1.2 triplet 3H: <b>CH₃</b> next to CH₂.','<b>CH₃COOCH₂CH₃, ethyl ethanoate</b>.']],
+['Q6 Sketch the low-resolution spectrum of propan-1-ol and label each peak with its relative area and type of proton. [4]',['Four peaks with areas <b>3 : 2 : 2 : 1</b>.','CH₃ near 0.9, CH₂ near 1.6, O–CH₂ near 3.6, O–H variable (about 1–5.5).','High resolution: triplet, sextet, triplet and singlet.']],
+['Q7 A white tablet shows five peaks with areas 3 : 2 : 2 : 1 : 1. Is it aspirin or paracetamol? Explain. [3]',['<b>Paracetamol</b>.','Five H environments: CH₃ (3H), two pairs of equivalent ring H (2H, 2H), N–H and O–H (1H each).','Aspirin would give six peaks (3 : 1 : 1 : 1 : 1 : 1).']],
+['Q8 Why do only some nuclei, such as ¹H and ¹³C, give an NMR signal? State what is flipping and what energy is absorbed. [2]',['Nuclei with an <b>odd mass number</b> behave as tiny magnets.','Nuclei <b>flip between two energy levels</b> in a magnetic field by absorbing <b>radiowave</b> energy.']]].forEach(q=>qcard($('qs'),q[0],q[1]));
+const QZ=[['What does the number of peaks in a low-resolution ¹H spectrum tell you?',['Number of C atoms','Number of different H environments','Mass of the molecule','Number of double bonds'],1,'Each set of equivalent H gives one peak.'],
+['A peak is a quartet. How many H are on the adjacent carbon(s)?',['2','3','4','1'],1,'n + 1 = 4, so n = 3.'],
+['What is the chemical shift of TMS?',['10 ppm','1 ppm','0 ppm','12 ppm'],2,'TMS is the zero reference.'],
+['The areas under three peaks are in the ratio 3 : 2 : 1. What does this show?',['Three H in the ratio 3:2:1 in three environments','Six carbons','A ring','A double bond'],0,'Area is proportional to the number of equivalent H.'],
+['Which solvent gives no ¹H signal?',['CHCl₃','C₂H₅OH','CCl₄','H₂O'],2,'CCl₄ contains no hydrogen atoms.']];
+QZ.push(['What happens to an OH peak when D₂O is added?',['It splits into a triplet','It disappears','It moves to δ = 0','It doubles in area'],1,'OH is replaced by OD; deuterium does not absorb in the ¹H region.'],['How many lines does the ¹³C NMR spectrum of propanone show?',['1','2','3','6'],1,'Two environments: the equivalent CH₃ carbons and the C=O carbon.']);let qs=0,qa=0;QZ.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML='<b>'+(i+1)+'.</b> '+q[0]+'<br>'+q[1].map((o,k)=>'<button class="alt" data-k="'+k+'">'+'ABCD'[k]+'. '+o+'</button>').join('')+'<div class="r"></div>';
+ d.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;const k=+b.dataset.k,ok=k==q[2];b.classList.add(ok?'good':'bad');if(!ok)d.querySelectorAll('button')[q[2]].classList.add('good');qa++;if(ok)qs++;d.querySelector('.r').innerHTML='<div class="res" style="background:'+(ok?'#dcfce7':'#fee2e2')+'">'+(ok?'✅ ':'❌ ')+q[3]+'</div>';$('qscore').textContent='Exit ticket: '+qs+' / '+qa+' (of '+QZ.length+')';$('qbar').style.width=(100*qs/QZ.length)+'%';if(qa==QZ.length&&qs==QZ.length)confetti()});$('quiz').append(d)});
+[['Chemical shift (δ)','Position of a peak relative to TMS, in ppm; it depends on the H environment.'],['TMS','Si(CH₃)₄: the reference standard with δ = 0.'],['Equivalent protons','Hydrogens in the same environment; they give one peak.'],['Integration (area)','The area under a peak shows the relative number of equivalent H.'],['n + 1 rule','A peak splits into n + 1 lines where n is the number of H on adjacent carbon(s).'],['Spin–spin coupling','Splitting caused by the magnetic effect of neighbouring ¹H nuclei.']].forEach(c=>{const d=document.createElement('div');d.className='flip';d.innerHTML='<div class="fi"><div class="fa">'+c[0]+'</div><div class="fb">'+c[1]+'</div></div>';d.onclick=()=>d.classList.toggle('f');$('cards').append(d)});
+
+/* ---- D2O ---- */
+let d2f=0;
+reg('d2o',(g,t,W,H)=>{bgd(g,W,H);const on=$('d2on').checked;d2f=Math.max(0,Math.min(1,d2f+(on?.012:-.012)));const p=ease((Math.sin(t/55)+1)/2),sn=Math.sin(Math.PI*p);
+ lab(g,'Rapid reversible proton exchange',W/2,26,'#fde047',15);
+ lab(g,'CH₃CH₂',120,126,'#e2e8f0',20);bnd(g,160,120,216,120,1);atomE(g,'O',230,120);bnd(g,244,120,282,120,1,'#64748b',2,.6,true);
+ atomE(g,'O',580,120);bnd(g,566,120,528,120,1,'#64748b',2,.6,true);bnd(g,594,120,634,120,1);
+ const rx=lerp(292,520,p),ry=120-38*sn,bx=lerp(520,292,p),by=120+38*sn;
+ g.fillStyle='#ef4444';g.beginPath();g.arc(rx,ry,10,0,7);g.fill();lab(g,'H',rx,ry+4,'#fff',11);
+ g.fillStyle=on?'#a855f7':'#3b82f6';g.beginPath();g.arc(bx,by,10,0,7);g.fill();lab(g,on?'D':'H',bx,by+4,'#fff',11);
+ g.fillStyle=on?'#a855f7':'#e2e8f0';g.beginPath();g.arc(646,120,10,0,7);g.fill();lab(g,on?'D':'H',646,124,on?'#fff':'#0f172a',11);
+ lab(g,on?'ethanol  +  D₂O  ⇌  CH₃CH₂OD  +  HOD':'ethanol  +  H₂O  ⇌  ethanol  +  H₂O',W/2,200,'#7dd3fc',15);
+ lab(g,on?'the O–D bond does not absorb in the ¹H region, so the OH peak disappears':'the OH proton is constantly swapping, so its signal is one averaged peak',W/2,230,'#fde047',13);
+ const E=MOL[1].envs,oh={d:E[2].d,nH:(1-d2f),nb:0,hide:d2f>.02};
+ lab(g,on?'Ethanol + D₂O: OH peak gone':'Ethanol: high-resolution spectrum (OH is a singlet)',W/2,275,'#cbd5e1',14);
+ plotSpec(g,[E[0],E[1]],{ox:70,oy:520,w:780,h:200,hi:true,maxH:3,cols:[PAL[0],PAL[1]]});
+ plotSpec(g,[oh],{ox:70,oy:520,w:780,h:200,hi:true,maxH:3,cols:[PAL[2]],tms:false,noaxis:true});
+ if(on&&d2f>.9)lab(g,'(OH peak removed)',70+(12-5.4)/12.6*780,455,'#fca5a5',13);
+ $('d2T').innerHTML=on?'<b>With D₂O:</b> the OH proton is replaced by deuterium. The peak at δ ≈ 5.4 disappears; the CH₂ quartet and CH₃ triplet remain. Comparing the two spectra identifies the OH peak as a labile proton.':'<b>Without D₂O:</b> three groups of peaks: CH₃ triplet (3H), CH₂ quartet (2H) and OH singlet (1H). Tick the box to add D₂O.'});
+/* ---- 13C ---- */
+const Cn=e=>({s:'C',env:e,sub:[['H','u'],['H','d']]}),CO13=e=>({s:'C',env:e,sub:[['O','u',2]]}),Hp=()=>({s:'H'});
+const CM=[
+{name:'Propanone',f:'CH₃COCH₃',nodes:[Hp(),Cn(0),CO13(1),Cn(0),Hp()],lines:[{d:30,c:2,lab:'CH₃ (both)',t:'sp³ next to C=O (25–50)',ht:.8},{d:206,c:1,lab:'C=O',t:'ketone carbonyl (190–220)',ht:.45}]},
+{name:'Ethanol',f:'CH₃CH₂OH',nodes:[Hp(),Cn(0),Cn(1),{s:'O'},Hp()],lines:[{d:18,c:1,lab:'CH₃',t:'sp³ alkyl (0–50)',ht:.75},{d:58,c:1,lab:'CH₂–OH',t:'sp³ next to O (50–70)',ht:.9}]},
+{name:'Propan-1-ol',f:'CH₃CH₂CH₂OH',nodes:[Hp(),Cn(0),Cn(1),Cn(2),{s:'O'},Hp()],lines:[{d:10,c:1,lab:'CH₃',t:'sp³ alkyl (0–50)',ht:.7},{d:26,c:1,lab:'CH₂',t:'sp³ alkyl (0–50)',ht:.6},{d:64,c:1,lab:'CH₂–OH',t:'sp³ next to O (50–70)',ht:.9}]},
+{name:'Ethyl ethanoate',f:'CH₃COOCH₂CH₃',nodes:[Hp(),Cn(0),CO13(1),{s:'O'},Cn(2),Cn(3),Hp()],lines:[{d:21,c:1,lab:'CH₃–C=O',t:'sp³ next to C=O (25–50)',ht:.8},{d:171,c:1,lab:'C=O (ester)',t:'carboxyl (160–185)',ht:.4},{d:60,c:1,lab:'O–CH₂',t:'sp³ next to O (50–70)',ht:.9},{d:14,c:1,lab:'CH₃',t:'sp³ alkyl (0–50)',ht:.7}]},
+{name:'Ethylbenzene',f:'C₆H₅CH₂CH₃',custom:true,lines:[{d:15,c:1,lab:'CH₃',t:'sp³ alkyl (0–50)',ht:.7},{d:29,c:1,lab:'CH₂',t:'sp³ next to arene (10–40)',ht:.75},{d:144,c:1,lab:'ring C–CH₂',t:'arene (110–160)',ht:.4},{d:128,c:2,lab:'ring (ortho)',t:'arene (110–160)',ht:.9},{d:128.6,c:2,lab:'ring (meta)',t:'arene (110–160)',ht:.85},{d:125.6,c:1,lab:'ring (para)',t:'arene (110–160)',ht:.6}]}];
+CM.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=m.name+'  ('+m.f+')';$('cSel').append(o)});
+let cc=0,cprog=0;function cTab(){const m=CM[cc];$('cTab').innerHTML='<table><tr><th>Line</th><th>δ / ppm</th><th>Carbon</th><th>No. of C atoms</th><th>Matches</th></tr>'+m.lines.map((l,i)=>'<tr><td><span style="color:'+PAL[i%6]+';font-size:1.4em">●</span></td><td>'+l.d+'</td><td>'+l.lab+'</td><td>'+l.c+'</td><td>'+l.t+'</td></tr>').join('')+'</table><div class="box key"><b>'+m.lines.length+' lines</b> = '+m.lines.length+' different carbon environments in '+m.name.toLowerCase()+' ('+m.lines.reduce((a,l)=>a+l.c,0)+' carbon atoms in total).</div>'}
+$('cSel').onchange=()=>{cc=+$('cSel').value;cprog=0;cTab()};$('cScan').onclick=()=>{cprog=0};cTab();
+function drawEB(g){const cx=300,cy=130,r=40;hex(g,cx,cy,r);const env=[2,3,4,5,4,3];for(let k=0;k<6;k++){const [x,y]=vtx(cx,cy,r,k);if(k>0)ringH(g,cx,cy,r,k,null)}
+ const v0=vtx(cx,cy,r,0);bnd(g,v0[0],v0[1],v0[0]+46,130,1);bnd(g,v0[0]+46,130,v0[0]+92,130,1);[[v0[0]+46,84],[v0[0]+46,176],[v0[0]+92,84],[v0[0]+92,176],[v0[0]+138,130]].forEach(([x,y],i)=>{bnd(g,i<2?v0[0]+46:v0[0]+92,130,x,y,1);atomE(g,'H',x,y,null)});bnd(g,v0[0]+92,130,v0[0]+138,130,1);
+ atomE(g,'C',v0[0]+46,130,1);atomE(g,'C',v0[0]+92,130,0);for(let k=0;k<6;k++){const [x,y]=vtx(cx,cy,r,k);atomE(g,'C',x,y,env[k])}}
+reg('c13',(g,t,W,H)=>{bgd(g,W,H);if(cprog<1)cprog=Math.min(1,cprog+.004);const m=CM[cc];
+ if(m.custom){drawEB(g)}else{const n=m.nodes,step=64,xs=n.map((q,i)=>W/2-(n.length-1)*step/2+i*step);chainE(g,n,xs,125)}
+ lab(g,m.name+'  ('+m.f+')',W/2,28,'#fde047',15);lab(g,'rings mark the carbon environments (same colour = equivalent carbons)',W/2,235,'#cbd5e1',12);
+ const ox=60,oy=490,w=800,h=200,xd=d=>ox+(220-d)/230*w;g.strokeStyle='#94a3b8';g.lineWidth=2;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox+w,oy);g.stroke();for(let d=0;d<=220;d+=20){const x=xd(d);g.beginPath();g.moveTo(x,oy);g.lineTo(x,oy+6);g.stroke();lab(g,d,x,oy+20,'#cbd5e1',11)}lab(g,'chemical shift, δ / ppm  (δ increases to the left)',ox+w/2,oy+42,'#cbd5e1',12);
+ const lim=ox+cprog*w;if(lim>=xd(0)-6){g.strokeStyle='#e2e8f0';g.lineWidth=3;g.beginPath();g.moveTo(xd(0),oy);g.lineTo(xd(0),oy-h*.5);g.stroke();lab(g,'TMS 0',xd(0),oy-h*.5-10,'#e2e8f0',12)}
+ if($('cSolv').checked&&lim>=xd(77)){g.strokeStyle='#94a3b8';g.lineWidth=2;[-3,0,3].forEach(o=>{g.beginPath();g.moveTo(xd(77)+o,oy);g.lineTo(xd(77)+o,oy-h*.25);g.stroke()});lab(g,'CDCl₃ solvent (ignore)',xd(77),oy-h*.25-10,'#94a3b8',11)}
+ m.lines.forEach((l,i)=>{if(lim<xd(l.d))return;g.strokeStyle=PAL[i%6];g.lineWidth=4;g.beginPath();g.moveTo(xd(l.d),oy);g.lineTo(xd(l.d),oy-l.ht*h);g.stroke();const off=(i%2)*16;lab(g,l.d+'',xd(l.d),oy-l.ht*h-8-off,PAL[i%6],12);lab(g,l.lab,xd(l.d),oy-l.ht*h-24-off,PAL[i%6],11)});
+ if(cprog<1){g.strokeStyle='#fde047';g.setLineDash([5,5]);g.beginPath();g.moveTo(lim,oy-h-10);g.lineTo(lim,oy);g.stroke();g.setLineDash([])}});
+/* extra practice */
+[['Q9 (a) How would the high-resolution spectrum of ethanol change if D₂O were added? (b) Explain why. [3]',['The <b>OH peak disappears</b>.','OH proton exchanges with <b>deuterium</b>: R–OH + D₂O ⇌ R–OD + HOD.','²H does <b>not absorb in the ¹H region</b>; CH₃ and CH₂ peaks remain.']],
+['Q10 How can D₂O help to distinguish aspirin from paracetamol? [3]',['Labile protons (OH, NH, COOH) exchange with D₂O and <b>their peaks disappear</b>.','Aspirin loses <b>one</b> peak (COOH).','Paracetamol loses <b>two</b> peaks (OH and NH).']],
+['Q11 How many lines are in the ¹³C NMR spectrum of (a) propanone (b) ethanol (c) ethyl ethanoate? Explain. [4]',['<b>(a)</b> 2 lines (two equivalent CH₃ carbons plus C=O).','<b>(b)</b> 2 lines (CH₃ and CH₂–OH).','<b>(c)</b> 4 lines (CH₃CO, C=O, OCH₂, CH₃).','Each different <b>carbon environment</b> gives one line.']],
+['Q12 Give two ways in which ¹³C NMR spectra differ from ¹H NMR spectra. [2]',['Lines are <b>not split</b> into multiplets.','Line heights are <b>not usually proportional</b> to the number of carbon atoms (no simple integration).','Accept: a small CDCl₃ solvent line near 77–80 ppm.']],
+['Q13 Why does ¹²C give no NMR signal while ¹³C does? Why are ¹³C signals weak? [3]',['¹²C has an <b>even mass number</b>, so it gives no signal.','¹³C has an <b>odd mass number</b> and nuclei behave as magnets.','Only <b>about 1%</b> of carbon atoms are ¹³C, so signals are weak.']],
+['Q14 Predict the approximate ¹³C shift of the carbonyl carbon in propanone and of the CH₂–OH carbon in ethanol. [2]',['C=O of a ketone: <b>190–220 ppm</b> (about 206).','CH₂ next to O: <b>50–70 ppm</b> (about 58).']]].forEach(q=>qcard($('qs'),q[0],q[1]));
+[['Labile proton','An O–H or N–H proton that exchanges rapidly; its peak vanishes with D₂O.'],['D₂O test','Add heavy water: OH and NH peaks disappear because ²H does not absorb in the ¹H region.'],['¹³C NMR','Shows one line per carbon environment, not split, with heights not proportional to numbers of carbons.']].forEach(c=>{const d=document.createElement('div');d.className='flip';d.innerHTML='<div class="fi"><div class="fa">'+c[0]+'</div><div class="fb">'+c[1]+'</div></div>';d.onclick=()=>d.classList.toggle('f');$('cards').append(d)});
+
+</script></body></html>
